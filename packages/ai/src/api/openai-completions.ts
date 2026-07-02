@@ -234,6 +234,19 @@ export const stream: StreamFunction<"openai-completions", OpenAICompletionsOptio
 			if (nextParams !== undefined) {
 				params = nextParams as OpenAI.Chat.Completions.ChatCompletionCreateParamsStreaming;
 			}
+
+			if (model.provider === "openrouter") {
+				params = {
+					...params,
+
+					// @ts-expect-error
+					provider: {
+						allow_fallbacks: false,
+						// prettier-ignore
+						quantizations: ["int8", "fp8", "fp16", "bf16", "fp32", "unknown"],
+					},
+				};
+			}
 			const requestOptions = {
 				...(options?.signal ? { signal: options.signal } : {}),
 				...(options?.timeoutMs !== undefined ? { timeout: options.timeoutMs } : {}),
